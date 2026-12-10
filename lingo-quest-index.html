@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo Quest — Uči jezike kroz igru</title>
+<style>
+:root{color-scheme:dark;--bg:#111322;--panel:#1b1e33;--line:#343853;--muted:#aeb3ca;--purple:#7968ff;--text:#f7f7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29245a,#111322 48%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.hero,.panel{border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;background:#1b1e33eF}
+.hero{background:linear-gradient(120deg,#30256f,#7161e9);border:0}.hero h1{margin:3px 0;font-size:30px}.stats,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats{text-align:center;margin-top:20px}.stats strong{display:block;font-size:23px}.stats small,.muted{color:var(--muted)}
+h2{font-size:19px;margin:0 0 12px}.grid.lang{grid-template-columns:repeat(2,1fr)}button{font:inherit;cursor:pointer;color:var(--text);background:#242842;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left}button.selected{border:2px solid #9a8fff;background:#35305e}button.primary{background:var(--purple);border:0;text-align:center;font-weight:750;width:100%;margin-top:14px}.gamechoices button{text-align:center}.gamechoices b{display:block;margin:5px 0}.bar{height:9px;border-radius:20px;background:#343853;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:#9588ff;width:0}.word{text-align:center;padding:22px 0}.word strong{font-size:32px}.answers{display:grid;gap:9px}.feedback{text-align:center;min-height:26px;margin-top:12px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media(min-width:560px){.grid.lang{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main>
+<section class="hero"><div>🌍 DOBRODOŠAO U</div><h1>LINGO QUEST</h1><div>Uči jezike kroz igru!</div>
+<div class="stats"><div><strong id="points">0</strong><small>⭐ Bodovi</small></div><div><strong id="level">1</strong><small>🏆 Level</small></div><div><strong id="correct">0</strong><small>✅ Točno</small></div></div></section>
+<section class="panel"><h2>🌐 Odaberi jezik</h2><div class="grid lang" id="langs">
+<button class="selected" data-lang="en">🇬🇧 Engleski</button><button data-lang="de">🇩🇪 Njemački</button><button data-lang="es">🇪🇸 Španjolski</button><button data-lang="fr">🇫🇷 Francuski</button></div></section>
+<section class="panel"><h2>🎮 Odaberi igru</h2><div class="grid gamechoices">
+<button class="selected" data-game="quiz">🧠<b>Kviz riječi</b><small class="muted">Pogodi prijevod</small></button>
+<button data-game="sentence">📝<b>Rečenice</b><small class="muted">Prevedi rečenicu</small></button>
+<button data-game="speed">⚡<b>Brzi izazov</b><small class="muted">8 pitanja</small></button></div></section>
+<section class="panel" id="game"><h2>🚀 Spreman za igru?</h2><p class="muted">Odaberi jezik i način igre pa kreni!</p><button class="primary" id="start">Započni igru →</button></section>
+<section class="panel"><h2>🏆 Tvoj napredak</h2><div class="muted" id="xpLabel">0 / 100 XP do sljedećeg levela</div><div class="bar"><span id="xpBar"></span></div><div>🔥 Dnevni izazov: <b id="daily">0 / 5</b> točnih odgovora</div></section>
+<div class="footer">LINGO QUEST • Uči jezike na zabavan način 🌍</div>
+</main>
+<script>
+const words={
+en:[['Apple','Jabuka',['Kruška','Jabuka','Banana']],['House','Kuća',['Kuća','Škola','Auto']],['Dog','Pas',['Mačka','Pas','Ptica']],['Water','Voda',['Mlijeko','Sok','Voda']],['Beautiful','Lijep',['Ružan','Lijep','Velik']],['Good morning','Dobro jutro',['Laku noć','Dobar dan','Dobro jutro']],['Book','Knjiga',['Knjiga','Olovka','Stolica']],['Friend','Prijatelj',['Brat','Prijatelj','Učitelj']]],
+de:[['Apfel','Jabuka',['Kruška','Jabuka','Banana']],['Haus','Kuća',['Kuća','Škola','Auto']],['Hund','Pas',['Mačka','Pas','Ptica']],['Wasser','Voda',['Mlijeko','Sok','Voda']],['Schön','Lijep',['Ružan','Lijep','Velik']],['Guten Morgen','Dobro jutro',['Laku noć','Dobar dan','Dobro jutro']],['Buch','Knjiga',['Knjiga','Olovka','Stolica']],['Freund','Prijatelj',['Brat','Prijatelj','Učitelj']]],
+es:[['Manzana','Jabuka',['Kruška','Jabuka','Banana']],['Casa','Kuća',['Kuća','Škola','Auto']],['Perro','Pas',['Mačka','Pas','Ptica']],['Agua','Voda',['Mlijeko','Sok','Voda']],['Bonito','Lijep',['Ružan','Lijep','Velik']],['Buenos días','Dobro jutro',['Laku noć','Dobar dan','Dobro jutro']],['Libro','Knjiga',['Knjiga','Olovka','Stolica']],['Amigo','Prijatelj',['Brat','Prijatelj','Učitelj']]],
+fr:[['Pomme','Jabuka',['Kruška','Jabuka','Banana']],['Maison','Kuća',['Kuća','Škola','Auto']],['Chien','Pas',['Mačka','Pas','Ptica']],['Eau','Voda',['Mlijeko','Sok','Voda']],['Beau','Lijep',['Ružan','Lijep','Velik']],['Bonjour','Dobar dan',['Laku noć','Dobar dan','Dobro jutro']],['Livre','Knjiga',['Knjiga','Olovka','Stolica']],['Ami','Prijatelj',['Brat','Prijatelj','Učitelj']]]
+};
+const sentences={en:[['I have a dog.','Imam psa.'],['She likes music.','Ona voli glazbu.'],['Where is my book?','Gdje je moja knjiga?']],de:[['Ich habe einen Hund.','Imam psa.'],['Sie mag Musik.','Ona voli glazbu.'],['Wo ist mein Buch?','Gdje je moja knjiga?']],es:[['Tengo un perro.','Imam psa.'],['A ella le gusta la música.','Ona voli glazbu.'],['¿Dónde está mi libro?','Gdje je moja knjiga?']],fr:[['J’ai un chien.','Imam psa.'],['Elle aime la musique.','Ona voli glazbu.'],['Où est mon livre ?','Gdje je moja knjiga?']]};
+let lang='en',mode='quiz',points=0,correct=0,daily=0,items=[],i=0,locked=false;
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b))});
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{mode=b.dataset.game;document.querySelectorAll('[data-game]').forEach(x=>x.classList.toggle('selected',x===b))});
+function update(){$('points').textContent=points;$('level').textContent=1+Math.floor(points/100);$('correct').textContent=correct;$('xpLabel').textContent=(points%100)+' / 100 XP do sljedećeg levela';$('xpBar').style.width=(points%100)+'%';$('daily').textContent=Math.min(daily,5)+' / 5'}
+function start(){i=0;items=(mode==='sentence'?[...sentences[lang]]:[...words[lang]].sort(()=>Math.random()-.5));render()}
+function render(){
+locked=false;const total=mode==='speed'?8:items.length;
+if(i>=total){$('game').innerHTML='<div class="word"><div style="font-size:48px">🏆</div><h2>Bravo! Završio si izazov.</h2><p class="muted">Osvojeni bodovi: '+points+'</p><button class="primary" id="again">Igraj ponovno ↻</button></div>';$('again').onclick=start;return}
+const q=items[i],sentence=mode==='sentence',choices=sentence?['Imam psa.','Ona voli glazbu.','Gdje je moja knjiga?']:q[2],answer=q[1];
+$('game').innerHTML='<div class="muted">Pitanje '+(i+1)+' / '+total+'</div><div class="bar"><span style="width:'+(i/total*100)+'%"></span></div><div class="word"><div class="muted">'+(sentence?'Prevedi na hrvatski':'Što znači ova riječ?')+'</div><strong>'+q[0]+'</strong></div><div class="answers">'+choices.map(c=>'<button data-answer="'+c+'">'+c+'</button>').join('')+'</div><div class="feedback" id="feedback"></div><button class="primary" id="next" style="display:none">Sljedeće pitanje →</button>';
+document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const ok=b.dataset.answer===answer;if(ok){points+=10;correct++;daily++;$('feedback').textContent='✅ Točno! +10 XP';b.classList.add('selected')}else{$('feedback').textContent='❌ Točan odgovor: '+answer}update();$('next').style.display='block'});
+$('next').onclick=()=>{i++;render()};
+}
+$('start').onclick=start;update();
+</script></body></html>
